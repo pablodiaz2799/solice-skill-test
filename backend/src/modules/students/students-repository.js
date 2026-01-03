@@ -8,7 +8,7 @@ const getRoleId = async (roleName) => {
 }
 
 const findAllStudents = async (payload) => {
-    const { name, className, section, roll } = payload;
+    const { name, className, section, roll, deleted, page, limit } = payload;
     let query = `
         SELECT
             t1.id,
@@ -36,8 +36,11 @@ const findAllStudents = async (payload) => {
         query += ` AND t3.roll = $${queryParams.length + 1}`;
         queryParams.push(roll);
     }
+    if (!deleted){
+        query += ` AND t1.is_active = true`;
+    }
 
-    query += ' ORDER BY t1.id';
+    query += ` ORDER BY t1.id LIMIT ${limit} OFFSET ${(page - 1) * limit}`;
 
     const { rows } = await processDBRequest({ query, queryParams });
     return rows;
